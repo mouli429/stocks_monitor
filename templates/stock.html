@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ symbol }} | Stocks Monitor{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>{{ symbol }}</h2>
+  <p class="muted small">Latest price and sentiment based on recent headlines.</p>
+  <p><a class="btn" href="{{ url_for('index') }}">← Back</a></p>
+
+  {% if price %}
+    <div class="grid2">
+      <div>
+        <h3>Price</h3>
+        <p class="big">
+          {{ price.price }} {{ price.currency }}
+          <span class="{{ 'pos' if price.change_pct >= 0 else 'neg' }}">({{ '%.2f'|format(price.change_pct) }}%)</span>
+        </p>
+      </div>
+      <div>
+        <h3>Sentiment</h3>
+        {% set comp = news.sentiment.compound %}
+        <p class="big"><span class="sent {{ 'pos' if comp>0.05 else ('neg' if comp<-0.05 else 'neu') }}">{{ '%.2f'|format(comp) }}</span></p>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Recent headlines</h3>
+  {% if news['items'] %}
+    <ul class="news">
+      {% for n in news['items'] %}
+        <li>
+          <a href="{{ n.link }}" target="_blank" rel="noopener">{{ n.title }}</a>
+          <span class="muted small">{{ n.published }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No headlines found.</p>
+  {% endif %}
+</section>
+{% endblock %}

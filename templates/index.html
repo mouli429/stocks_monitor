@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Stocks Monitor{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Track a stock</h2>
+  <form method="post" action="{{ url_for('add_stock') }}" class="form-grid">
+    <input type="text" name="symbol" placeholder="e.g., INFY or INFY.NS" required />
+    <button type="submit">Add</button>
+  </form>
+  <p class="muted small">Tip: NSE symbols usually end with .NS (e.g., TCS.NS). If omitted, .NS is assumed.</p>
+</section>
+
+<section class="card">
+  <h2>Tracked</h2>
+  {% if not stocks %}
+    <p class="muted">No stocks tracked yet. Add one above.</p>
+  {% else %}
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Price</th>
+          <th>Change</th>
+          <th>Sentiment</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+          <tr>
+            <td><a href="{{ url_for('stock_detail', symbol=row.symbol) }}">{{ row.symbol }}</a></td>
+            <td>{{ row.price }} {{ row.currency }}</td>
+            <td class="{{ 'pos' if row.change_pct >= 0 else 'neg' }}">{{ '%.2f'|format(row.change_pct) }}%</td>
+            <td>
+              {% set comp = row.sentiment and row.sentiment.compound or 0 %}
+              <span class="sent {{ 'pos' if comp>0.05 else ('neg' if comp<-0.05 else 'neu') }}">{{ '%.2f'|format(comp) }}</span>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('remove_stock', symbol=row.symbol) }}" onsubmit="return confirm('Remove this stock?');">
+                <button class="btn danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% endblock %}
