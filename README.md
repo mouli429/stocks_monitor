@@ -11,7 +11,7 @@ A minimal Flask web app to track Indian stocks (NSE/BSE), show latest prices, an
 ## Setup (macOS / zsh)
 
 ```zsh
-cd /Users/mouli/projects/stocks_monitor
+cd /stocks_monitor
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
